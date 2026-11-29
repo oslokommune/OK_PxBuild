@@ -176,7 +176,7 @@
 
  - isGeoVariableType type: boolean default: False
 
-    Description: Geo variable or not
+    Description: Not used for uncoded dimensions: their VARIABLE-TYPE is always N
 
  - labelConstructionOption type: string default: text
 
@@ -298,7 +298,7 @@
 
 # DataNoteCell
 
- Description: Data note on a cell/subcube, emitted as DATANOTECELL. The attachment has the same form as for CellNote and is converted the same way: the codes become value labels in STUB/HEADING order, and a dimension without an entry gives "*". Unlike CellNote, a dimensionCode or valueCode that is not in the table is an error, and so is a dimension given twice in one attachment.
+ Description: Data note on a cell/subcube, emitted as DATANOTECELL. The attachment has the same form as for CellNote and is converted the same way: the codes become value labels in STUB/HEADING order, and a dimension without an entry gives "*". Unlike CellNote, a dimensionCode or valueCode that is not in the table is an error, and so are a dimension given twice in one attachment and two entries for the same cells.
 
  - attachment(*) type: array
 

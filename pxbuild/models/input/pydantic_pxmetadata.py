@@ -139,7 +139,8 @@ class DataNoteCell(BaseModel):
     """
     Same form as CellNote.attachment: one or zero entries per dimension, and no entry for a
     dimension means all its values ("*"). Unlike CellNote, a dimensionCode or valueCode that is
-    not in the table is an error, and so is a dimension given twice.
+    not in the table is an error, and so are a dimension given twice and two entries for the
+    same cells.
     """
     text: Dict[str, str]
     """
@@ -202,7 +203,7 @@ class Dimension(BaseModel):
     """
     is_geo_variable_type: Optional[bool] = Field(False, alias="isGeoVariableType")
     """
-    Geo variable or not
+    Not used for uncoded dimensions: their VARIABLE-TYPE is always N
     """
     label_construction_option: Optional[LabelConstructionOption] = Field(
         LabelConstructionOption.text, alias="labelConstructionOption"

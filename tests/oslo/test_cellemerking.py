@@ -12,9 +12,11 @@ forsvant derfor `dataNoteCells` og `valueNotes` stille, og fila ble bygget uten 
 
 `dataNoteCells` har samme form som `cellNotes` og samme omforming: kode per dimensjon
 inn, etiketter i STUB/HEADING-rekkefoelge ut, og `*` for en dimensjon uten kode. Forskjellen
-er at en dimensjonskode eller verdikode motoren ikke kjenner, er en feil. For `cellNotes`
-staar dagens oppfoersel (ukjent dimensjon gir `*`, ukjent verdi gir tom etikett), og den
-er laast i `TestCellNotesErUendret`.
+er at en dimensjonskode eller verdikode motoren ikke kjenner, er en feil, og det samme er en
+dimensjon to ganger i én oppfoering og to oppfoeringer for samme celler. `cellNotes`
+valideres fortsatt ikke: en ukjent dimensjon gir `*`, og en ukjent verdi gir tom etikett paa
+en kodet dimensjon, koden selv paa en tekstdimensjon eller tid, og KeyError paa
+statistikkvariabelen. Den ukjente dimensjonen er laast i `TestCellNotesErUendret`.
 
 Tabellen er syntetisk og bygges i `tmp_path`: en kodet dimensjon der kode og etikett er
 ulike, en tekstdimensjon, tid og to maaltall.
@@ -230,6 +232,22 @@ class TestDataNoteCells:
                  "text": {"no": "*"}}
         with pytest.raises(ValueError, match="region"):
             _bygg(tmp_path, dataset={"dataNoteCells": [celle]})
+
+    def test_to_oppfoeringer_for_samme_celle_feiler(self, tmp_path):
+        """To merker paa samme celle er like uklart: hvilket gjelder? Et kallested som teller
+        linjer mot oppfoeringer, ser ikke feilen, fordi begge linjene skrives."""
+        celler = [_celle(region="01", Tid="2023"),
+                  {**_celle(Tid="2023", region="01"), "text": {"no": "e"}}]
+        with pytest.raises(ValueError, match="same cell"):
+            _bygg(tmp_path, dataset={"dataNoteCells": celler})
+
+    def test_overlappende_oppfoeringer_er_lov(self, tmp_path):
+        """Bare like oppfoeringer avvises. En hel rad og én celle i den er to ulike noekler."""
+        celler = [_celle(region="01", Tid="2023"),
+                  _celle(region="01", kjonn="Menn", ContentsCode="Andel", Tid="2023")]
+        px = _bygg(tmp_path, dataset={"dataNoteCells": celler})
+        assert _linjer(px, "DATANOTECELL") == ['DATANOTECELL("Nord","*","*","2023")="*";',
+                                               'DATANOTECELL("Nord","Menn","andel","2023")="*";']
 
 
 class TestCellNotesErUendret:

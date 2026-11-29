@@ -175,9 +175,12 @@ class LoadFromPxmetadata:
         STUB/HEADING order out, and "*" for a dimension without a code.
 
         Unlike cellNotes, a dimensionCode or valueCode that is not in the table raises, and
-        so does a dimension given twice. A data note marks specific cells. For cellNotes an
-        unknown dimension silently becomes "*" (all values) and an unknown value an empty
-        label, which for a data note would mark other cells than the caller meant.
+        so do a dimension given twice in one entry and two entries for the same cells. A data
+        note marks specific cells, and each of these would leave it unclear which cells, or
+        which note, the caller meant. cellNotes are not validated: an unknown dimension
+        becomes "*" (all values), and an unknown value gives an empty label on a coded
+        dimension, the code itself on an uncoded or time dimension, and a KeyError on the
+        contents variable.
         """
         if not self._pxmetadata_model.dataset.data_note_cells:
             return
@@ -185,6 +188,7 @@ class LoadFromPxmetadata:
         pxlang = self._px_lang(lang)
         dimension_in_order = self._dims.get_dims_in_output_order()
         known_dimcodes = [dim.get_code() for dim in dimension_in_order]
+        seen_cells = set()
 
         for datanotecell in self._pxmetadata_model.dataset.data_note_cells:
             valuecode_by_dimensioncode: Dict[str, str] = {}
@@ -198,6 +202,16 @@ class LoadFromPxmetadata:
                 if dimcode in valuecode_by_dimensioncode:
                     raise ValueError(f"dataNoteCells: dimensionCode {dimcode!r} is given more than once in one attachment")
                 valuecode_by_dimensioncode[dimcode] = attachment.value_code
+
+            # The cells an entry marks, as codes in output order ("*" for all values). Two
+            # entries with the same key would give two lines on the same cells.
+            cell_key = tuple(valuecode_by_dimensioncode.get(code, "*") for code in known_dimcodes)
+            if cell_key in seen_cells:
+                raise ValueError(
+                    f"dataNoteCells: two entries mark the same cells: "
+                    f"{dict(zip(known_dimcodes, cell_key))}"
+                )
+            seen_cells.add(cell_key)
 
             valuetexts_for_subkey: List[str] = []
             for dim in dimension_in_order:

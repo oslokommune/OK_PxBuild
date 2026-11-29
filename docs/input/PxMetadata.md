@@ -36,6 +36,12 @@
 
          - items type:  [CellNote](#cellnote)
 
+     - dataNoteCells type: array
+
+        Description: Data notes on cells. Each entry gives one DATANOTECELL, with the value labels in STUB/HEADING order. An absent field gives no line.
+
+         - items type:  [DataNoteCell](#datanotecell)
+
      - timeDimension(*) ND
 
          - columnName type: string
@@ -48,11 +54,21 @@
 
          - label type:  [StringByLanguage](#stringbylanguage)
 
+         - valueNotes type:  [ValueNotes](#valuenotes)
+
+            Description: Notes on single periods, keyed by period. Each note gives VALUENOTE("<time variable>","<period>"), or VALUENOTEX when isMandatory. A period that is not in the data is an error.
+
      - codedDimensions type: array
 
         Description: Also known as classification variables
 
          - items type:  [CodedDimension](#codeddimension)
+
+     - dimensions type: array
+
+        Description: Uncoded dimensions: no pxcodes, the values are taken from the data
+
+         - items type:  [Dimension](#dimension)
 
      - measurements(*) type: array
 
@@ -138,6 +154,66 @@
 
  - notes type:  [Notes](#notes)
 
+    Description: Notes on the dimension itself. Notes on single values of a coded dimension are read from notes on the valueitems in pxcodes; a valueNotes field on a coded dimension is not read.
+
+ - metaId type: array
+
+    Description: For MetaId keyword
+
+     - items type: string
+
+# Dimension
+
+ Description: Uncoded dimension. The values are the distinct values in the data column, and each value is its own label.
+
+ - columnName(*) type: string
+
+    Description: name of column in dataset
+
+ - code type: string
+
+    Description: the code of the dimension (aka variable). Defaults to columnName if missing
+
+ - isGeoVariableType type: boolean default: False
+
+    Description: Not used for uncoded dimensions: their VARIABLE-TYPE is always N
+
+ - labelConstructionOption type: string default: text
+
+    Description: Construct label for dimension entries as text or code or text then code or code then text
+
+ - label type:  [StringByLanguage](#stringbylanguage)
+
+ - eliminationPossible type: boolean default: False
+
+ - eliminationCode type: string
+
+    Description: The value used for ELIMINATION. Must be one of the values in the data.
+
+ - valueOrder type: string
+
+    Description: How the values are ordered in VALUES: alphabetical (default), data (order of first appearance) or explicit (the list in explicitValues).
+
+ - explicitValues type: array
+
+    Description: The value order when valueOrder is explicit. Must name exactly the values in the data.
+
+     - items type: string
+
+ - totalFirst type: boolean default: False
+
+    Description: Move eliminationCode to the front of VALUES after the order above is applied.
+
+ - doublecolumn type: boolean default: False
+
+ - notes type:  [Notes](#notes)
+
+    Description: Notes on the dimension itself.
+
+ - valueNotes type:  [ValueNotes](#valuenotes)
+
+    Description: Notes on single values, keyed by value. Each note gives VALUENOTE("<dimension>","<value>"), or VALUENOTEX when isMandatory. A value that is not in the data is an error.
+
  - metaId type: array
 
     Description: For MetaId keyword
@@ -219,6 +295,34 @@
  - text(*) type:  [StringByLanguage](#stringbylanguage)
 
  - isMandatory(*) type: boolean
+
+# DataNoteCell
+
+ Description: Data note on a cell/subcube, emitted as DATANOTECELL. The attachment has the same form as for CellNote and is converted the same way: the codes become value labels in STUB/HEADING order, and a dimension without an entry gives "*". Unlike CellNote, a dimensionCode or valueCode that is not in the table is an error, and so are a dimension given twice in one attachment and two entries for the same cells.
+
+ - attachment(*) type: array
+
+    Description: One or zero entries for each dimension. No entry for a dimension means all its values.
+
+     - items ND
+
+         - dimensionCode(*) type: string
+
+            Description: The code of the dimension: code (or columnName) for coded and uncoded dimensions, and timevariableCode and contvariableCode from config for time and measure
+
+         - valueCode(*) type: string
+
+            Description: The code of the value: the code in pxcodes for a coded dimension, the value for an uncoded dimension, the period for time, and the measurement code (code, or columnName) for measure
+
+ - text(*) type:  [StringByLanguage](#stringbylanguage)
+
+    Description: The note shown with the figure, e.g. "*"
+
+# ValueNotes
+
+ Description: Notes on single values of a dimension. The key is the value (the period for time), the entry is a list of notes. Example: {"2024": [{"text": {"en": "Break in the series."}, "isMandatory": false}]}
+
+ - additionalProperties type:  [Notes](#notes)
 
 # Notes
 

@@ -46,4 +46,5 @@ class RegularDim(AbstractDim):
         return f"{self.get_code()}_{language}"
 
     def get_valuenotes(self):
-        return None
+        # value -> notes. Dims checks that every value is in the data.
+        return self._raw.value_notes

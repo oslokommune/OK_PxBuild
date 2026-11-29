@@ -83,6 +83,7 @@ class LoadFromPxmetadata:
 
             self.map_metaid_to_pxfile(out_model)
             self.map_cellnote_to_pxfile(out_model)
+            self.map_datanotecell_to_pxfile(out_model)
 
             fixdata = MapData(self._datadata, self._pxmetadata_model, self._config, self._dims, self._current_lang)
             fixdata.map_data(out_model)
@@ -166,6 +167,68 @@ class LoadFromPxmetadata:
                 out_model.cellnotex.set(cellnote.text[lang], valuetexts_for_subkey, pxlang)
             else:
                 out_model.cellnote.set(cellnote.text[lang], valuetexts_for_subkey, pxlang)
+
+    def map_datanotecell_to_pxfile(self, out_model: PXFileModel) -> None:
+        """Map dataNoteCells from pxmetadata to DATANOTECELL.
+
+        Same conversion as cellNotes: a code per dimension in, the value labels in
+        STUB/HEADING order out, and "*" for a dimension without a code.
+
+        Unlike cellNotes, a dimensionCode or valueCode that is not in the table raises, and
+        so do a dimension given twice in one entry and two entries for the same cells. A data
+        note marks specific cells, and each of these would leave it unclear which cells, or
+        which note, the caller meant. cellNotes are not validated: an unknown dimension
+        becomes "*" (all values), and an unknown value gives an empty label on a coded
+        dimension, the code itself on an uncoded or time dimension, and a KeyError on the
+        contents variable.
+        """
+        if not self._pxmetadata_model.dataset.data_note_cells:
+            return
+        lang = self._current_lang
+        pxlang = self._px_lang(lang)
+        dimension_in_order = self._dims.get_dims_in_output_order()
+        known_dimcodes = [dim.get_code() for dim in dimension_in_order]
+        seen_cells = set()
+
+        for datanotecell in self._pxmetadata_model.dataset.data_note_cells:
+            valuecode_by_dimensioncode: Dict[str, str] = {}
+            for attachment in datanotecell.attachment:
+                dimcode = attachment.dimension_code
+                if dimcode not in known_dimcodes:
+                    raise ValueError(
+                        f"dataNoteCells: dimensionCode {dimcode!r} is not a dimension in the table. "
+                        f"Dimension codes: {known_dimcodes}"
+                    )
+                if dimcode in valuecode_by_dimensioncode:
+                    raise ValueError(f"dataNoteCells: dimensionCode {dimcode!r} is given more than once in one attachment")
+                valuecode_by_dimensioncode[dimcode] = attachment.value_code
+
+            # The cells an entry marks, as codes in output order ("*" for all values). Two
+            # entries with the same key would give two lines on the same cells.
+            cell_key = tuple(valuecode_by_dimensioncode.get(code, "*") for code in known_dimcodes)
+            if cell_key in seen_cells:
+                raise ValueError(
+                    f"dataNoteCells: two entries mark the same cells: "
+                    f"{dict(zip(known_dimcodes, cell_key))}"
+                )
+            seen_cells.add(cell_key)
+
+            valuetexts_for_subkey: List[str] = []
+            for dim in dimension_in_order:
+                dimcode = dim.get_code()
+                if dimcode not in valuecode_by_dimensioncode:
+                    valuetexts_for_subkey.append("*")  # Applies to all values of this dimension
+                    continue
+                valuecode = valuecode_by_dimensioncode[dimcode]
+                codes = [str(code) for code in dim.get_codes(lang)]
+                if valuecode not in codes:
+                    raise ValueError(
+                        f"dataNoteCells: valueCode {valuecode!r} is not a value code of dimension {dimcode!r}. "
+                        f"Value codes: {codes[:8]}{' ...' if len(codes) > 8 else ''}"
+                    )
+                valuetexts_for_subkey.append(dim.get_valuelabel(lang, valuecode))
+
+            out_model.datanotecell.set(datanotecell.text[lang], valuetexts_for_subkey, pxlang)
 
     def get_valuecode_by_dimensioncode(self, attachments: List[AttachmentItem]) -> Dict[str, str]:
         """Helper function to convert list of AttachmentItem into a dictionary mapping dimension_code to value_code."""
@@ -254,6 +317,26 @@ class LoadFromPxmetadata:
         if timescale:
             out_model.timeval.set(timescale, time.get_codes(), time.get_label(lang), pxlang)
 
+        # Note on a period: VALUENOTE("<time>","<period>")
+        self.map_valuenotes_to_pxfile(out_model, time)
+
+    def map_valuenotes_to_pxfile(self, out_model: PXFileModel, n_var) -> None:
+        """Map the value notes of one dimension (coded, uncoded or time) to VALUENOTE, or
+        VALUENOTEX when the note is mandatory. get_valuenotes() gives value code -> notes;
+        the subkeys are the dimension label and the value label."""
+        my_value_notes = n_var.get_valuenotes()
+        if not my_value_notes:
+            return
+        lang = self._current_lang
+        pxlang = self._px_lang(lang)
+        for valuecode in my_value_notes:
+            for note in my_value_notes[valuecode]:
+                valuelabel = n_var.get_valuelabel(lang, valuecode)
+                if note.is_mandatory:
+                    out_model.valuenotex.set(note.text[lang], n_var.get_label(lang), valuelabel, pxlang)
+                else:
+                    out_model.valuenote.set(note.text[lang], n_var.get_label(lang), valuelabel, pxlang)
+
     def map_coded_dimensions_to_pxfile(self, out_model: PXFileModel) -> None:
         """Map coded dimensions to PX file, setting variablecode, variable_type, codes, values, domain, prestext, elimination,
         doublecolumn, and notes based on the coded dimensions in pxmetadata."""
@@ -314,16 +397,8 @@ class LoadFromPxmetadata:
                         else:
                             out_model.note.set(note.text[lang], my_funny_var_id, pxlang)
 
-                # Note on a value in variable
-                my_value_notes = n_var.get_valuenotes()
-                if my_value_notes:
-                    for valuecode in my_value_notes:
-                        for note in my_value_notes[valuecode]:
-                            valuelabel = n_var.get_valuelabel(lang, valuecode)
-                            if note.is_mandatory:
-                                out_model.valuenotex.set(note.text[lang], n_var.get_label(lang), valuelabel, pxlang)
-                            else:
-                                out_model.valuenote.set(note.text[lang], n_var.get_label(lang), valuelabel, pxlang)
+                # Note on a value in variable (from the valueitems in pxcodes)
+                self.map_valuenotes_to_pxfile(out_model, n_var)
 
     def map_dimensions_to_pxfile(self, out_model: PXFileModel):
         """Map uncoded dimensions to PX file, setting variablecode, variable_type, and values based on the uncoded dimensions in pxmetadata."""
@@ -367,16 +442,8 @@ class LoadFromPxmetadata:
                         else:
                             out_model.note.set(note.text[lang], my_funny_var_id, pxlang)
 
-                # Note on a value in variable
-                my_value_notes = n_var.get_valuenotes()
-                if my_value_notes:
-                    for valuecode in my_value_notes:
-                        for note in my_value_notes[valuecode]:
-                            valuelabel = n_var.get_valuelabel(lang, valuecode)
-                            if note.is_mandatory:
-                                out_model.valuenotex.set(note.text[lang], n_var.get_label(lang), valuelabel, pxlang)
-                            else:
-                                out_model.valuenote.set(note.text[lang], n_var.get_label(lang), valuelabel, pxlang)
+                # Note on a value in variable (from valueNotes on the dimension)
+                self.map_valuenotes_to_pxfile(out_model, n_var)
 
     def map_measurements_to_pxfile(self, out_model: PXFileModel):
         """Map measurements to PX file, setting seasadj, dayadj, units, precision, and notes based on the measurements in pxmetadata."""

@@ -89,6 +89,11 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/CellNote'
+            dataNoteCells:
+              type: array
+              description: Data notes on cells. Each entry gives one DATANOTECELL, with the value labels in STUB/HEADING order.
+              items:
+                $ref: '#/components/schemas/DataNoteCell'
             timeDimension:
               type: object
               properties:
@@ -100,11 +105,19 @@ components:
                   description: "example: yyyy"
                 label:
                   $ref: '#/components/schemas/StringByLanguage'
+                valueNotes:
+                  $ref: '#/components/schemas/ValueNotes'
+                  description: Notes on single periods, keyed by period. Emitted as VALUENOTE("<time variable>","<period>"), or VALUENOTEX when isMandatory. A period that is not in the data is an error.
             codedDimensions:
               type: array
               description: Also known as classification variables
               items:
                  $ref: '#/components/schemas/CodedDimension'
+            dimensions:
+              type: array
+              description: "Uncoded dimensions: no pxcodes, the values are taken from the data"
+              items:
+                 $ref: '#/components/schemas/Dimension'
             measurements:
               type: array
               description: Also known as content variables
@@ -190,6 +203,70 @@ components:
                      description: Applies only to some of the file-export formats. See DOUBLECOLUMN-keyword
                   notes:
                     $ref: '#/components/schemas/Notes'
+                    description: Notes on the dimension itself. Notes on single values of a coded dimension are read from notes on the valueitems in pxcodes; a valueNotes field here is not read.
+                  metaId:
+                    type: array
+                    description: For MetaId keyword
+                    items:
+                      type: string
+
+    Dimension:
+                type: object
+                description: Uncoded dimension. The values are the distinct values in the data column, and each value is its own label.
+                required:
+                  - columnName
+                properties:
+                  columnName:
+                    type: string
+                    description: name of column in dataset
+                  code:
+                    type: string
+                    description: the code of the dimension (aka variable). Defaults to columnName if missing
+                  isGeoVariableType:
+                    type: boolean
+                    default: false
+                    description: Geo variable or not
+                  labelConstructionOption:
+                    type: string
+                    enum:
+                      - code
+                      - text
+                      - code_text
+                      - text_code
+                    default: text
+                    description: Construct label for dimension entries as text or code or text then code or code then text
+                  label:
+                    $ref: '#/components/schemas/StringByLanguage'
+                  eliminationPossible:
+                    type: boolean
+                    default: false
+                  eliminationCode:
+                    type: string
+                    description: The value used for ELIMINATION. Must be one of the values in the data.
+                  valueOrder:
+                    type: string
+                    enum:
+                      - alphabetical
+                      - data
+                      - explicit
+                    description: "How the values are ordered in VALUES: alphabetical (default), data (order of first appearance) or explicit (the list in explicitValues)."
+                  explicitValues:
+                    type: array
+                    description: The value order when valueOrder is explicit. Must name exactly the values in the data.
+                    items:
+                      type: string
+                  totalFirst:
+                    type: boolean
+                    default: false
+                    description: Move eliminationCode to the front of VALUES after the order above is applied.
+                  doublecolumn:
+                    type: boolean
+                    default: false
+                  notes:
+                    $ref: '#/components/schemas/Notes'
+                  valueNotes:
+                    $ref: '#/components/schemas/ValueNotes'
+                    description: Notes on single values, keyed by value. Emitted as VALUENOTE("<dimension>","<value>"), or VALUENOTEX when isMandatory. A value that is not in the data is an error.
                   metaId:
                     type: array
                     description: For MetaId keyword
@@ -286,6 +363,37 @@ components:
            $ref: '#/components/schemas/StringByLanguage'
         isMandatory:
           type: boolean
+
+    DataNoteCell:
+      type: object
+      required:
+        - attachment
+        - text
+      description: "Data note on a cell/subcube, emitted as DATANOTECELL. Same attachment and conversion as CellNote (codes to value labels in STUB/HEADING order, no entry gives \"*\"), but a dimensionCode or valueCode that is not in the table is an error, and so is a dimension given twice."
+      properties:
+        attachment:
+          type: array
+          description: "One or zero entries for each dimension. No entry for a dimension means all its values."
+          items:
+            type: object
+            required:
+              - dimensionCode
+              - valueCode
+            properties:
+               dimensionCode:
+                  type: string
+                  description: "The code of the dimension: code (or columnName) for coded and uncoded dimensions, timevariableCode and contvariableCode from config for time and measure"
+               valueCode:
+                  type: string
+                  description: "The code of the value: the code in pxcodes, the value for an uncoded dimension, the period, or the measurement code"
+        text:
+           $ref: '#/components/schemas/StringByLanguage'
+
+    ValueNotes:
+      type: object
+      description: "Notes on single values of a dimension. The key is the value (the period for time), the entry is a list of notes."
+      additionalProperties:
+        $ref: '#/components/schemas/Notes'
 
     Notes:
       type: array

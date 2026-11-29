@@ -19,7 +19,11 @@ skoleår-intervaller, kronologisk periodesortering, pxstatistics-emisjon,
 kolonnenavn-normalisering, dataset-nivå SOURCE-override, valueOrder/totalFirst for
 ukodede dimensjoner (T-7) og for kodede via rank (G-4), timeDimension.axis, og at
 motoren feiler på en eliminationCode som ikke finnes i kodene (før: stille fall
-tilbake til ELIMINATION=YES, som får PxWeb til å summere totalen).
+tilbake til ELIMINATION=YES, som får PxWeb til å summere totalen). I tillegg:
+`DATANOTECELL` fra `dataset.dataNoteCells` (samme omforming som `cellNotes`, men en
+ukjent dimensjons- eller verdikode er en feil), og `VALUENOTE`/`VALUENOTEX` fra
+`valueNotes` på tidsdimensjonen og på ukodede dimensjoner (en verdi som ikke finnes i
+dataene, er en feil). Kodede dimensjoner får verdinoter fra pxcodes som før.
 
 **Dette repoet er en REN FORK av motoren.** CSV-forberedelsessteget som tidligere lå
 i `csv2px/` er flyttet ut til konsumenten som eier det (16.09.2026) — det var skrevet

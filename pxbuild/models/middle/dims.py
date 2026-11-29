@@ -82,6 +82,25 @@ def check_elimination_code(in_dim: Dimension, values: List[str]) -> None:
         )
 
 
+def check_value_notes(dim_code: str, value_notes, values: List[str]) -> None:
+    """Raise if valueNotes names a value (or period) that is not among the values in the data.
+
+    VALUENOTE attaches a note to a value by its label. A key that matches no value gives a
+    note on nothing: the keyword is written, the file builds, and PxWeb shows the note
+    nowhere. Coded dimensions take their value notes from pxcodes, where a note sits on a
+    valueitem and cannot point elsewhere.
+    """
+    if not value_notes:
+        return
+    known = [str(v) for v in values]
+    unknown = [key for key in value_notes if str(key) not in known]
+    if unknown:
+        raise ValueError(
+            f"valueNotes for dimension {dim_code} name values that are not in the data: {unknown}. "
+            f"Values in the data: {known[:8]}{' ...' if len(known) > 8 else ''}"
+        )
+
+
 class Dims:
     def __init__(self, in_loaded_jsons: LoadedJsons, in_datadatasource: Datadatasource) -> None:
 
@@ -128,6 +147,7 @@ class Dims:
 
                 temp_dim = RegularDim(n_dim, values)
                 n_code = temp_dim.get_code()
+                check_value_notes(n_code, n_dim.value_notes, values)
                 self._stubCodes.append(n_code)
                 self.dim_by_code[n_code] = temp_dim
                 self.dimensions.append(temp_dim)
@@ -144,6 +164,7 @@ class Dims:
         # data consistent by construction.
         self.time: TimeDim = TimeDim(in_loaded_jsons, in_datadatasource)
         time_code = self.time.get_code()
+        check_value_notes(time_code, self.time.get_valuenotes(), self.time.get_codes())
         time_axis = (meta.time_dimension.axis or "heading").strip().lower()
         if time_axis == "stub":
             self._stubCodes.insert(0, time_code)

@@ -31,7 +31,9 @@ class ContDim(AbstractDim):
 
         self._for_get_data = CubemathsHelper(config.contvariable_code, self._codes)
 
-    def get_codes(self) -> List[str]:
+    def get_codes(self, language: str = None) -> List[str]:
+        # The language is not used: measurement codes are the same in every language. The
+        # parameter gives all dimensions the signature get_codes(language).
         return self._codes
 
     def get_labels(self, language: str) -> List[str]:

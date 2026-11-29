@@ -29,6 +29,13 @@ og skriver `.px` til pytests `tmp_path` (ingen innsjekkede output-filer).
 | `OK-FOR002` | kodet dim UTEN domene (ingen DOMAIN skrives), 4 måltall, eget emne (FOR) |
 | `OK-UTD006` | tidsvariabel heter `årgang` (ikke hardkodet «år»), total som ikke er «i alt» (`1-5 år`) |
 
+## Cellemerking og verdinoter
+
+`test_cellemerking.py` bygger en syntetisk tabell i `tmp_path` (en kodet dimensjon der
+kode og etikett er ulike, en tekstdimensjon, tid og to måltall) og dekker `DATANOTECELL`
+fra `dataNoteCells` og `VALUENOTE`/`VALUENOTEX` fra `valueNotes` på tid og på
+tekstdimensjoner. Ingen fixtur er sjekket inn.
+
 ## SSB-kubene: datadelen
 
 `test_ssb_kuber_data.py` bygger SSB-kubene 2, 101–104 og 200 fra fixturene under

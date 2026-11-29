@@ -20,10 +20,18 @@ class TimeDim(AbstractDim):
         # The tidy dataframe normalizes column names, so the lookup name must match.
         self._for_get_data = CubemathsHelper(normalize_column_name(col_name), self._periods)
 
+        # period -> notes. Dims checks that every period is in the data.
+        self._value_notes = meta.time_dimension.value_notes
+
     # for time : code == label
 
-    def get_codes(self) -> List[str]:
+    def get_codes(self, language: str = None) -> List[str]:
+        # The language is not used: periods are the same in every language. The parameter
+        # gives all dimensions the signature get_codes(language).
         return self._periods
+
+    def get_valuenotes(self):
+        return self._value_notes
 
     def get_labels(self, language: str) -> List[str]:
         return self._periods

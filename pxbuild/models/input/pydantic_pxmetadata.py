@@ -110,6 +110,11 @@ class TimeDimension(BaseModel):
     emission rather than patched into a finished header - moving an axis in the
     header alone would leave the values in the previous order.
     """
+    value_notes: Optional[Dict[str, List[Note]]] = Field(None, alias="valueNotes")
+    """
+    Notes on single periods: period -> notes. Emitted as VALUENOTE("<time>","<period>"),
+    or VALUENOTEX when isMandatory. A period that is not in the data is an error.
+    """
 
 
 class CellNote(BaseModel):
@@ -123,6 +128,23 @@ class CellNote(BaseModel):
     """
     text: Dict[str, str]
     is_mandatory: bool = Field(..., alias="isMandatory")
+
+
+class DataNoteCell(BaseModel):
+    """
+    Data note on a cell/subcube, emitted as DATANOTECELL
+    """
+
+    attachment: List[AttachmentItem]
+    """
+    Same form as CellNote.attachment: one or zero entries per dimension, and no entry for a
+    dimension means all its values ("*"). Unlike CellNote, a dimensionCode or valueCode that is
+    not in the table is an error, and so is a dimension given twice.
+    """
+    text: Dict[str, str]
+    """
+    The note shown with the figure, by language, e.g. "*"
+    """
 
 
 class Note(BaseModel):
@@ -225,6 +247,11 @@ class Dimension(BaseModel):
     """
     doublecolumn: Optional[bool] = False
     notes: Optional[List[Note]] = None
+    value_notes: Optional[Dict[str, List[Note]]] = Field(None, alias="valueNotes")
+    """
+    Notes on single values: value -> notes. Emitted as VALUENOTE("<dimension>","<value>"),
+    or VALUENOTEX when isMandatory. A value that is not in the data is an error.
+    """
     meta_id: Optional[List[str]] = Field(None, alias="metaId")
     """
     For MetaId keyword
@@ -383,6 +410,10 @@ class Dataset(BaseModel):
     needs the former; there was previously no way to express it. See issue #43.
     """
     cell_notes: Optional[List[CellNote]] = Field(None, alias="cellNotes")
+    data_note_cells: Optional[List[DataNoteCell]] = Field(None, alias="dataNoteCells")
+    """
+    Data notes on cells, emitted as DATANOTECELL with the value labels in STUB/HEADING order.
+    """
     time_dimension: TimeDimension = Field(..., alias="timeDimension")
     coded_dimensions: Optional[List[CodedDimension]] = Field(None, alias="codedDimensions")
     """

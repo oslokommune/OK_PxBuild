@@ -370,7 +370,7 @@ class LoadFromPxmetadata:
                     self.LabelConstructionOptionDict[str(my_var.label_construction_option)], my_funny_var_id, pxlang
                 )
 
-                if not n_var.elimination_possible:
+                if not n_var.elimination_possible():
                     # If elimination is not possible for the coded dimension according to the pxmetadata, set the elimination field in the PX file to "NO" for that variable,
                     # with the variable label as the subkey and language tagging for multilingual files.
                     out_model.elimination.set("NO", my_funny_var_id, pxlang)
@@ -422,7 +422,7 @@ class LoadFromPxmetadata:
                     self.LabelConstructionOptionDict[str(my_var.label_construction_option)], my_funny_var_id, pxlang
                 )
 
-                if not n_var.elimination_possible:
+                if not n_var.elimination_possible():
                     out_model.elimination.set("NO", my_funny_var_id, pxlang)
                 else:
                     label = n_var.get_elimination_label(lang)

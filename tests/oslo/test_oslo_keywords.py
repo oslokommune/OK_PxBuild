@@ -307,10 +307,10 @@ class TestOsloKeywords:
         assert 'UPDATE-FREQUENCY="årlig";' in px
 
     def test_sys001_grunnkrets(self, tmp_path):
-        """Grunnkretser: nytt domene-sett, ELIMINATION=YES (ingen navngitt total i gull)."""
+        """Grunnkretser: nytt domene-sett, ELIMINATION=NO (eliminationPossible: false i fixturen)."""
         px = _build_px("OK-SYS001", tmp_path)
         assert 'DOMAIN("geografi")="grunnkrets_alle";' in px
-        assert 'ELIMINATION("geografi")=YES;' in px
+        assert 'ELIMINATION("geografi")=NO;' in px
         assert 'TIMEVAL("år")=TLIST(A1),"2025";' in px
         assert 'UPDATE-FREQUENCY="årlig";' in px
 
@@ -328,7 +328,7 @@ class TestOsloKeywords:
         px = _build_px("OK-SYS004", tmp_path)
         assert 'DOMAIN("næring (SN2007)")="sn2007-3nivå";' in px
         assert 'ELIMINATION("geografi")="Oslo i alt";' in px      # totalverdi på ren dim
-        assert 'ELIMINATION("næring (SN2007)")=YES;' in px        # domene-dim uten navngitt total
+        assert 'ELIMINATION("næring (SN2007)")=NO;' in px         # eliminationPossible: false
 
     def test_sys005_mange_dims_og_totaler(self, tmp_path):
         """Fire dimensjoner med hver sin total, domene på status, PRECISION på andel."""
@@ -347,7 +347,7 @@ class TestOsloKeywords:
         assert 'SUBJECT-AREA="Inntekt og formue";' in px
         # bosted er kodet, men har ingen domene -> DOMAIN skal ikke skrives i det hele tatt
         assert "DOMAIN(" not in px
-        assert 'ELIMINATION("bosted")=YES;' in px            # kodet, ingen navngitt total
+        assert 'ELIMINATION("bosted")=NO;' in px             # kodet, eliminationPossible: false
         assert 'UNITS("Gjennomsnittlig nettoformue")="flere";' in px   # fjerde måltall finnes
 
     def test_utd006_aargang_og_ikke_ialt_total(self, tmp_path):

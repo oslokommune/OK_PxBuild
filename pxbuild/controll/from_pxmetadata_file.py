@@ -116,6 +116,12 @@ class LoadFromPxmetadata:
             return None
         return lang
 
+    def _symbol_for_lang(self, symbols: Dict[str, str] | None) -> str | None:
+        """The symbol for the current language, or None without the field. A field without
+        the language is a KeyError, as it was for the config fields before the dataset could
+        override them."""
+        return symbols[self._current_lang] if symbols else None
+
     def map_metaid_to_pxfile(self, out_model: PXFileModel) -> None:
         """Map meta_id from pxmetadata to PX file, handling both language-independent and language-specific cases."""
 
@@ -692,21 +698,22 @@ class LoadFromPxmetadata:
 
         out_model.contvariable.set(str(in_config.contvariable[current_lang]), pxlang)
 
-        # Use explicit datasymbols if provided, otherwise auto-generate
-        if in_config.datasymbol1 and in_config.datasymbol1[self._current_lang]:
-            out_model.datasymbol1.set(str(in_config.datasymbol1[self._current_lang]), pxlang)
-        if in_config.datasymbol2 and in_config.datasymbol2[self._current_lang]:
-            out_model.datasymbol2.set(str(in_config.datasymbol2[self._current_lang]), pxlang)
-        if in_config.datasymbol3 and in_config.datasymbol3[self._current_lang]:
-            out_model.datasymbol3.set(str(in_config.datasymbol3[self._current_lang]), pxlang)
-        if in_config.datasymbol4 and in_config.datasymbol4[self._current_lang]:
-            out_model.datasymbol4.set(str(in_config.datasymbol4[self._current_lang]), pxlang)
-        if in_config.datasymbol5 and in_config.datasymbol5[self._current_lang]:
-            out_model.datasymbol5.set(str(in_config.datasymbol5[self._current_lang]), pxlang)
-        if in_config.datasymbol6 and in_config.datasymbol6[self._current_lang]:
-            out_model.datasymbol6.set(str(in_config.datasymbol6[self._current_lang]), pxlang)
-        if in_config.datasymbol_nil and in_config.datasymbol_nil[self._current_lang]:
-            out_model.datasymbolnil.set(str(in_config.datasymbol_nil[self._current_lang]), pxlang)
+        # Use explicit datasymbols if provided, otherwise auto-generate.
+        # A table can override DATASYMBOL1-6 and DATASYMBOLNIL in pxmetadata (dataset level),
+        # like SOURCE below: the config is shared by every table built with it, while the
+        # symbols a table shows can be its own.
+        dataset = self._pxmetadata_model.dataset
+        for name, keyword in (("datasymbol1", out_model.datasymbol1),
+                              ("datasymbol2", out_model.datasymbol2),
+                              ("datasymbol3", out_model.datasymbol3),
+                              ("datasymbol4", out_model.datasymbol4),
+                              ("datasymbol5", out_model.datasymbol5),
+                              ("datasymbol6", out_model.datasymbol6),
+                              ("datasymbol_nil", out_model.datasymbolnil)):
+            symbol = self._symbol_for_lang(getattr(dataset, name)) \
+                or self._symbol_for_lang(getattr(in_config, name))
+            if symbol:
+                keyword.set(str(symbol), pxlang)
         if in_config.datasymbol_sum and in_config.datasymbol_sum[self._current_lang]:
             out_model.datasymbolsum.set(str(in_config.datasymbol_sum[self._current_lang]), pxlang)
 

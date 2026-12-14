@@ -116,11 +116,15 @@ class LoadFromPxmetadata:
             return None
         return lang
 
-    def _symbol_for_lang(self, symbols: Dict[str, str] | None) -> str | None:
-        """The symbol for the current language, or None without the field. A field without
-        the language is a KeyError, as it was for the config fields before the dataset could
-        override them."""
-        return symbols[self._current_lang] if symbols else None
+    def _datasymbol(self, from_dataset: Dict[str, str] | None,
+                    from_config: Dict[str, str] | None) -> str | None:
+        """The symbol for the current language: the table's own from pxmetadata, otherwise the
+        config's, or None without either. A field without the language is a KeyError, as it was
+        for the config fields before the dataset could override them."""
+        for symbols in (from_dataset, from_config):
+            if symbols and symbols[self._current_lang]:
+                return str(symbols[self._current_lang])
+        return None
 
     def map_metaid_to_pxfile(self, out_model: PXFileModel) -> None:
         """Map meta_id from pxmetadata to PX file, handling both language-independent and language-specific cases."""
@@ -703,17 +707,27 @@ class LoadFromPxmetadata:
         # like SOURCE below: the config is shared by every table built with it, while the
         # symbols a table shows can be its own.
         dataset = self._pxmetadata_model.dataset
-        for name, keyword in (("datasymbol1", out_model.datasymbol1),
-                              ("datasymbol2", out_model.datasymbol2),
-                              ("datasymbol3", out_model.datasymbol3),
-                              ("datasymbol4", out_model.datasymbol4),
-                              ("datasymbol5", out_model.datasymbol5),
-                              ("datasymbol6", out_model.datasymbol6),
-                              ("datasymbol_nil", out_model.datasymbolnil)):
-            symbol = self._symbol_for_lang(getattr(dataset, name)) \
-                or self._symbol_for_lang(getattr(in_config, name))
-            if symbol:
-                keyword.set(str(symbol), pxlang)
+        symbol = self._datasymbol(dataset.datasymbol1, in_config.datasymbol1)
+        if symbol:
+            out_model.datasymbol1.set(symbol, pxlang)
+        symbol = self._datasymbol(dataset.datasymbol2, in_config.datasymbol2)
+        if symbol:
+            out_model.datasymbol2.set(symbol, pxlang)
+        symbol = self._datasymbol(dataset.datasymbol3, in_config.datasymbol3)
+        if symbol:
+            out_model.datasymbol3.set(symbol, pxlang)
+        symbol = self._datasymbol(dataset.datasymbol4, in_config.datasymbol4)
+        if symbol:
+            out_model.datasymbol4.set(symbol, pxlang)
+        symbol = self._datasymbol(dataset.datasymbol5, in_config.datasymbol5)
+        if symbol:
+            out_model.datasymbol5.set(symbol, pxlang)
+        symbol = self._datasymbol(dataset.datasymbol6, in_config.datasymbol6)
+        if symbol:
+            out_model.datasymbol6.set(symbol, pxlang)
+        symbol = self._datasymbol(dataset.datasymbol_nil, in_config.datasymbol_nil)
+        if symbol:
+            out_model.datasymbolnil.set(symbol, pxlang)
         if in_config.datasymbol_sum and in_config.datasymbol_sum[self._current_lang]:
             out_model.datasymbolsum.set(str(in_config.datasymbol_sum[self._current_lang]), pxlang)
 

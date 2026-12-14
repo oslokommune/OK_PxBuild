@@ -11,6 +11,7 @@ Tabellen er den syntetiske fra `test_cellemerking`.
 import re
 
 import pytest
+from pydantic import ValidationError
 
 from test_cellemerking import _bygg, _paa
 
@@ -83,5 +84,5 @@ class TestDatasettetOverstyrer:
 
     def test_for_langt_tegn_avvises(self, tmp_path):
         """Samme grense som i configen: 20 tegn."""
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError, match="datasymbol4"):
             _bygg(tmp_path, config_felt=CONFIG, dataset={"datasymbol4": {"no": "x" * 21}})

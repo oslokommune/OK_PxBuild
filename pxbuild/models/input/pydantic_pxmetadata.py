@@ -7,7 +7,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, constr
 
 
 class Attribute(BaseModel):
@@ -364,6 +364,34 @@ class Dataset(BaseModel):
     source: Optional[Dict[str, str]] = None
     """
     Optional explicit override for SOURCE keyword by language. If omitted, uses site-level source from pxbuildconfig
+    """
+    datasymbol1: Optional[Dict[str, constr(max_length=20)]] = Field(None, alias="datasymbol1")
+    """
+    Optional per-table override for DATASYMBOL1 by language. If omitted, uses datasymbol1 from pxbuildconfig
+    """
+    datasymbol2: Optional[Dict[str, constr(max_length=20)]] = Field(None, alias="datasymbol2")
+    """
+    Optional per-table override for DATASYMBOL2 by language. If omitted, uses datasymbol2 from pxbuildconfig
+    """
+    datasymbol3: Optional[Dict[str, constr(max_length=20)]] = Field(None, alias="datasymbol3")
+    """
+    Optional per-table override for DATASYMBOL3 by language. If omitted, uses datasymbol3 from pxbuildconfig
+    """
+    datasymbol4: Optional[Dict[str, constr(max_length=20)]] = Field(None, alias="datasymbol4")
+    """
+    Optional per-table override for DATASYMBOL4 by language. If omitted, uses datasymbol4 from pxbuildconfig
+    """
+    datasymbol5: Optional[Dict[str, constr(max_length=20)]] = Field(None, alias="datasymbol5")
+    """
+    Optional per-table override for DATASYMBOL5 by language. If omitted, uses datasymbol5 from pxbuildconfig
+    """
+    datasymbol6: Optional[Dict[str, constr(max_length=20)]] = Field(None, alias="datasymbol6")
+    """
+    Optional per-table override for DATASYMBOL6 by language. If omitted, uses datasymbol6 from pxbuildconfig
+    """
+    datasymbol_nil: Optional[Dict[str, constr(max_length=20)]] = Field(None, alias="datasymbolNil")
+    """
+    Optional per-table override for DATASYMBOLNIL by language. If omitted, uses datasymbolNil from pxbuildconfig
     """
     subject_code: Optional[str] = Field(None, alias="subjectCode")
     """

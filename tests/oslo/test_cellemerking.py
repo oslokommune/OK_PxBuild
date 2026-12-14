@@ -57,12 +57,13 @@ def _note(tekst, obligatorisk=False):
 
 
 def _bygg(tmp_path, *, dataset=None, kjonn=None, tid=None, region=None,
-          region_noter=None, spraak=("no",)):
+          region_noter=None, spraak=("no",), config_felt=None):
     """Skriv den syntetiske tabellen, bygg den og returner .px-fila som tekst.
 
     `dataset`, `kjonn`, `tid` og `region` er felt som legges paa henholdsvis
     `dataset`, tekstdimensjonen, `timeDimension` og den kodede dimensjonen i
     pxmetadata. `region_noter` er noter paa verdiene i pxcodes (kode -> noter).
+    `config_felt` er felt som legges paa pxbuildconfig.
     """
     fx = tmp_path / "fx"
     (fx / "pxcodes").mkdir(parents=True)
@@ -141,6 +142,7 @@ def _bygg(tmp_path, *, dataset=None, kjonn=None, tid=None, region=None,
         "timevariableCode": "Tid",
         "source": {s: "Kilde" for s in spraak},
     }
+    config.update(config_felt or {})
     config_sti = tmp_path / "config.json"
     config_sti.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 

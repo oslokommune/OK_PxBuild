@@ -42,6 +42,12 @@
 
          - items type:  [DataNoteCell](#datanotecell)
 
+     - stubOrder type: array
+
+        Description: The dimension codes in STUB, in order. The other dimensions go to HEADING: codedDimensions, then dimensions, then the contents variable, then time. Omit it to keep the default layout. An empty list, an unknown code, a code given twice, or a timeDimension.axis that disagrees is an error.
+
+         - items type: string
+
      - timeDimension(*) ND
 
          - columnName type: string

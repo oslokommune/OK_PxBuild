@@ -102,8 +102,8 @@ class TimeDimension(BaseModel):
 
     Omit it (or pass null) to keep the default placement in HEADING, so existing
     pxmetadata files are unaffected. "stub" places time FIRST in STUB, which is
-    the dominant convention in published PX databases; per-position control is
-    not supported.
+    the dominant convention in published PX databases. Use dataset.stubOrder to put
+    it at another position.
 
     This is a layout declaration, not a data transform: STUB + HEADING is also
     the axis order the DATA block is written in, so the value must be set before
@@ -442,6 +442,19 @@ class Dataset(BaseModel):
     data_note_cells: Optional[List[DataNoteCell]] = Field(None, alias="dataNoteCells")
     """
     Data notes on cells, emitted as DATANOTECELL with the value labels in STUB/HEADING order.
+    """
+    stub_order: Optional[List[str]] = Field(None, alias="stubOrder")
+    """
+    The dimension codes in STUB, in order. The codes are the ones cellNotes and dataNoteCells
+    use (found in config for time and measure).
+
+    Omit it (or pass null) to keep the default layout: time if timeDimension.axis is "stub",
+    then codedDimensions, then dimensions. When given, the dimensions that are not named go to
+    HEADING: codedDimensions, then dimensions, then the contents variable, then time.
+
+    An empty list, an unknown code, a code given twice, and a timeDimension.axis that says
+    something else than the list are errors. Like axis, this is a layout declaration and not a
+    data transform: STUB + HEADING is also the order the DATA block is written in.
     """
     time_dimension: TimeDimension = Field(..., alias="timeDimension")
     coded_dimensions: Optional[List[CodedDimension]] = Field(None, alias="codedDimensions")

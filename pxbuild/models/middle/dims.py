@@ -176,6 +176,34 @@ class Dims:
             )
         self.dim_by_code[time_code] = self.time
 
+        if meta.stub_order is not None:
+            self._apply_stub_order(meta.stub_order, contdim_code, time_code, meta.time_dimension.axis)
+
+    def _apply_stub_order(self, stub_order: List[str], contdim_code: str, time_code: str, axis: str) -> None:
+        """Put the named codes in STUB, in order, and the rest in HEADING.
+
+        Every failure raises. STUB + HEADING is also the order the DATA block is written in, so
+        a dimension that is silently dropped or misplaced would mislabel numbers.
+        """
+        if not stub_order:
+            raise ValueError("stubOrder is empty. Omit it to keep the default layout.")
+        unknown = [code for code in stub_order if code not in self.dim_by_code]
+        if unknown:
+            raise ValueError(
+                f"stubOrder names codes that are not dimensions in the table: {unknown}. "
+                f"Dimension codes: {list(self.dim_by_code)}"
+            )
+        repeated = sorted({code for code in stub_order if stub_order.count(code) > 1})
+        if repeated:
+            raise ValueError(f"stubOrder names the same code more than once: {repeated}")
+        # An omitted axis is not a statement about the time dimension, so only a given one can disagree.
+        if axis and (time_code in stub_order) != (axis.strip().lower() == "stub"):
+            raise ValueError(f"timeDimension.axis is {axis!r}, but stubOrder is {stub_order}")
+
+        others = [code for code in self.dim_by_code if code not in (contdim_code, time_code)]
+        self._stubCodes = list(stub_order)
+        self._headingCodes = [code for code in others + [contdim_code, time_code] if code not in stub_order]
+
     def get_dims_in_output_order(self) -> List[AbstractDim]:
         my_out: List[AbstractDim] = []
         for code in self._stubCodes + self._headingCodes:

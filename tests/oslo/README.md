@@ -42,6 +42,9 @@ tekstdimensjoner. Ingen fixtur er sjekket inn.
 dekker `STUB`, `HEADING` og `UNITS` per språk, også med `stubOrder`, og at en fil med ett
 språk er uendret.
 
+`test_verdinavn_per_spraak.py` bygger samme tabell med `valueLabels` på tekstdimensjonen: navn
+per språk uten `CODES`, samme rekkefølge på alle språk, og feil ved ukjent verdi og like navn.
+
 ## SSB-kubene: datadelen
 
 `test_ssb_kuber_data.py` bygger SSB-kubene 2, 101–104 og 200 fra fixturene under

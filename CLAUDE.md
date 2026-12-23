@@ -26,6 +26,7 @@ ukjent dimensjons- eller verdikode er en feil), og `VALUENOTE`/`VALUENOTEX` fra
 dataene, er en feil). Kodede dimensjoner får verdinoter fra pxcodes som før. En flerspråklig
 fil får `STUB`, `HEADING` og standardteksten i `UNITS` per språk; mangler motoren ordet for et
 språk, er det en feil, og `dataset.units` må settes. En fil med ett språk er uendret.
+En ukodet dimensjon kan ha navn på verdiene per språk (`valueLabels`), uten at `CODES` skrives.
 
 **Dette repoet er en REN FORK av motoren.** CSV-forberedelsessteget som tidligere lå
 i `csv2px/` er flyttet ut til konsumenten som eier det (16.09.2026) — det var skrevet

@@ -101,6 +101,33 @@ def check_value_notes(dim_code: str, value_notes, values: List[str]) -> None:
         )
 
 
+def check_value_labels(in_dim: RegularDim, languages: List[str]) -> None:
+    """Raise if valueLabels names a value that is not in the data, or gives two values the same label.
+
+    A label on an unknown value would be dropped without a trace, and the value it was meant for
+    would keep its text from another language. Labels are the subkeys of ELIMINATION, VALUENOTE
+    and DATANOTECELL, so two equal labels make those ambiguous.
+    """
+    value_labels = in_dim.get_pydantic().value_labels
+    if not value_labels:
+        return
+    values = in_dim.get_codes(languages[0])
+    unknown = [value for value in value_labels if value not in values]
+    if unknown:
+        raise ValueError(
+            f"valueLabels for dimension {in_dim.get_code()} name values that are not in the data: {unknown}. "
+            f"Values in the data: {values[:8]}{' ...' if len(values) > 8 else ''}"
+        )
+    for language in languages:
+        labels = in_dim.get_labels(language)
+        repeated = sorted({label for label in labels if labels.count(label) > 1})
+        if repeated:
+            raise ValueError(
+                f"valueLabels for dimension {in_dim.get_code()} give several values the same label "
+                f"in language {language!r}: {repeated}"
+            )
+
+
 class Dims:
     def __init__(self, in_loaded_jsons: LoadedJsons, in_datadatasource: Datadatasource) -> None:
 
@@ -148,6 +175,7 @@ class Dims:
                 temp_dim = RegularDim(n_dim, values)
                 n_code = temp_dim.get_code()
                 check_value_notes(n_code, n_dim.value_notes, values)
+                check_value_labels(temp_dim, in_loaded_jsons.get_config().admin.valid_languages)
                 self._stubCodes.append(n_code)
                 self.dim_by_code[n_code] = temp_dim
                 self.dimensions.append(temp_dim)

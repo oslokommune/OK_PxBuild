@@ -253,6 +253,19 @@ class Dimension(BaseModel):
     Notes on single values: value -> notes. Emitted as VALUENOTE("<dimension>","<value>"),
     or VALUENOTEX when isMandatory. A value that is not in the data is an error.
     """
+    value_labels: Optional[Dict[str, Dict[str, str]]] = Field(None, alias="valueLabels")
+    """
+    Labels for the values, per language: value -> language -> label. Used in VALUES and
+    wherever a value is named by its label (ELIMINATION, VALUENOTE, DATANOTECELL ...).
+
+    Without a label in a language, the value itself is the label, as it is without this
+    field. The order of the values is the same in every language and follows the values,
+    not the labels, because the DATA block is written once. CODES is not written: the
+    dimension is still uncoded.
+
+    A value that is not in the data is an error, and so are two values with the same
+    label in a language.
+    """
     meta_id: Optional[List[str]] = Field(None, alias="metaId")
     """
     For MetaId keyword

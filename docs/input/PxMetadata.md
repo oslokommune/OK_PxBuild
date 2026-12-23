@@ -170,7 +170,7 @@
 
 # Dimension
 
- Description: Uncoded dimension. The values are the distinct values in the data column, and each value is its own label.
+ Description: Uncoded dimension. The values are the distinct values in the data column, and each value is its own label unless valueLabels has one.
 
  - columnName(*) type: string
 
@@ -219,6 +219,12 @@
  - valueNotes type:  [ValueNotes](#valuenotes)
 
     Description: Notes on single values, keyed by value. Each note gives VALUENOTE("<dimension>","<value>"), or VALUENOTEX when isMandatory. A value that is not in the data is an error.
+
+ - valueLabels type: object
+
+    Description: Labels for the values per language, keyed by value. Example: {"Kvinner": {"en": "Females"}}. Without a label in a language, the value itself is the label. The order of the values is the same in every language, and CODES is not written. A value that is not in the data is an error, and so are two values with the same label in a language.
+
+     - additionalProperties type:  [StringByLanguage](#stringbylanguage)
 
  - metaId type: array
 

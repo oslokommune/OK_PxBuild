@@ -23,7 +23,9 @@ tilbake til ELIMINATION=YES, som får PxWeb til å summere totalen). I tillegg:
 `DATANOTECELL` fra `dataset.dataNoteCells` (samme omforming som `cellNotes`, men en
 ukjent dimensjons- eller verdikode er en feil), og `VALUENOTE`/`VALUENOTEX` fra
 `valueNotes` på tidsdimensjonen og på ukodede dimensjoner (en verdi som ikke finnes i
-dataene, er en feil). Kodede dimensjoner får verdinoter fra pxcodes som før.
+dataene, er en feil). Kodede dimensjoner får verdinoter fra pxcodes som før. En flerspråklig
+fil får `STUB`, `HEADING` og standardteksten i `UNITS` per språk; mangler motoren ordet for et
+språk, er det en feil, og `dataset.units` må settes. En fil med ett språk er uendret.
 
 **Dette repoet er en REN FORK av motoren.** CSV-forberedelsessteget som tidligere lå
 i `csv2px/` er flyttet ut til konsumenten som eier det (16.09.2026) — det var skrevet
@@ -55,10 +57,11 @@ per test; testfilene og fasitfilene fra oppstrøms står urørt, så flettingen 
 gir derfor 8 xfailed. Begynner en av dem å passere, blir den `XPASS(strict)` og suiten
 rød, og merkingen skal vurderes på nytt. Avvikene, slik de er klassifisert der:
 
-- **bevisst:** den ekstra første `UNITS`-linja er fjernet (K1), og tid skrives med
-  `TIMEVAL`/`TLIST` i tillegg til `CODES` lik periodene, der fasiten bare har `CODES` (K4);
-- **kjent mangel:** `UNITS` blir «flere» ved flere måltall (K2); `STUB`/`HEADING` uten
-  `[en]` i tospråklige filer (K3); `NEXT-UPDATE`, `SUBJECT-*`, `CONTACT` og
+- **bevisst:** den ekstra første `UNITS`-linja er fjernet (K1); `UNITS` på tabellnivå er
+  `"flere"` (`"various"` på engelsk) ved flere måltall, der fasiten har en plassholdertekst
+  (K2); og tid skrives med `TIMEVAL`/`TLIST` i tillegg til `CODES` lik periodene, der
+  fasiten bare har `CODES` (K4);
+- **kjent mangel:** `NEXT-UPDATE`, `SUBJECT-*`, `CONTACT` og
   `LAST-UPDATED` leses ikke fra `pxstatistics` (K5); `REFPERIOD`, `BASEPERIOD` og
   `CFPRICES` skrives ikke (K6); `PRECISION` leses ikke fra `showDecimals` (K7);
 - **kjent feil:** kube 130 og 131 krasjer med `AttributeError` fordi normaliseringen av

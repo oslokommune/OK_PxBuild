@@ -57,13 +57,15 @@ def _note(tekst, obligatorisk=False):
 
 
 def _bygg(tmp_path, *, dataset=None, kjonn=None, tid=None, region=None,
-          region_noter=None, spraak=("no",), config_felt=None):
+          region_noter=None, spraak=("no",), config_felt=None, samlet_fil=None):
     """Skriv den syntetiske tabellen, bygg den og returner .px-fila som tekst.
 
     `dataset`, `kjonn`, `tid` og `region` er felt som legges paa henholdsvis
     `dataset`, tekstdimensjonen, `timeDimension` og den kodede dimensjonen i
     pxmetadata. `region_noter` er noter paa verdiene i pxcodes (kode -> noter).
-    `config_felt` er felt som legges paa pxbuildconfig.
+    `config_felt` er felt som legges paa pxbuildconfig. `samlet_fil` er
+    `buildMultilingualFiles`; uten den er den sann naar det er flere spraak. Med én fil per
+    spraak returneres fila for det foerste spraaket.
     """
     fx = tmp_path / "fx"
     (fx / "pxcodes").mkdir(parents=True)
@@ -120,7 +122,7 @@ def _bygg(tmp_path, *, dataset=None, kjonn=None, tid=None, region=None,
     (fx / f"pxmetadata_{TABELL}.json").write_text(json.dumps(meta, ensure_ascii=False),
                                                  encoding="utf-8")
 
-    flerspraklig = len(spraak) > 1
+    flerspraklig = len(spraak) > 1 if samlet_fil is None else samlet_fil
     config = {
         "admin": {
             "validLanguages": list(spraak),
@@ -148,7 +150,7 @@ def _bygg(tmp_path, *, dataset=None, kjonn=None, tid=None, region=None,
 
     pxbuild.LoadFromPxmetadata(TABELL, str(config_sti))
 
-    navn = f"tab_{TABELL}.px" if flerspraklig else f"tab_{TABELL}_no.px"
+    navn = f"tab_{TABELL}.px" if flerspraklig else f"tab_{TABELL}_{spraak[0]}.px"
     return (out / navn).read_text(encoding="cp1252")
 
 

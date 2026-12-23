@@ -36,6 +36,12 @@ kode og etikett er ulike, en tekstdimensjon, tid og to måltall) og dekker `DATA
 fra `dataNoteCells` og `VALUENOTE`/`VALUENOTEX` fra `valueNotes` på tid og på
 tekstdimensjoner. Ingen fixtur er sjekket inn.
 
+## Flerspråklig fil
+
+`test_flerspraklig_fil.py` bygger den samme syntetiske tabellen på norsk og engelsk og
+dekker `STUB`, `HEADING` og `UNITS` per språk, også med `stubOrder`, og at en fil med ett
+språk er uendret.
+
 ## SSB-kubene: datadelen
 
 `test_ssb_kuber_data.py` bygger SSB-kubene 2, 101–104 og 200 fra fixturene under

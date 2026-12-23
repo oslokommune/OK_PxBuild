@@ -25,15 +25,13 @@ Bevisste avvik:
 
 - K1: Den ekstra første linja `UNITS="This file was created from pxbuild.";` skrives
   ikke. Den er en ugyldig ekstra `UNITS`.
+- K2: `UNITS` på tabellnivå er et ord for «flere» når tabellen har flere måltall
+  (`UNITS[no]="flere"`, `UNITS[en]="various"`), der fasiten har oppstrøms plassholdertekst.
 - K4: Tidsvariabelen får `TIMEVAL(...)=TLIST(...)` i tillegg til `CODES` lik periodene;
   fasiten har bare `CODES`. Fram til 21.10.2026 skrev forken `TIMEVAL` uten `CODES`.
 
 Kjente mangler (ikke ønsket oppførsel, egne spørsmål for motoren):
 
-- K2: `UNITS` på tabellnivå blir `"flere"` når tabellen har flere måltall, også i
-  `UNITS[en]`.
-- K3: `STUB`/`HEADING` skrives én gang uten språktagg, med hovedspråkets etiketter, så
-  `STUB[en]`/`HEADING[en]` mangler i en tospråklig fil.
 - K5: `NEXT-UPDATE`, `SUBJECT-CODE`, `SUBJECT-AREA`, `CONTACT` og `LAST-UPDATED` hentes
   ikke fra `pxstatistics`-fila, som har opplysningene. `META-ID` kan miste en av flere
   urn-er.
@@ -41,6 +39,9 @@ Kjente mangler (ikke ønsket oppførsel, egne spørsmål for motoren):
   `REFPERIOD`, `BASEPERIOD` og `CFPRICES` skrives ikke, enda inndataene har dem.
 - K7: `PRECISION` leses fra feltet `precision` og ikke fra `showDecimals`, så et måltall
   med `showDecimals > 0` og uten `precision` mister keywordet.
+
+K3 (`STUB`/`HEADING` uten språktagg i en tospråklig fil) er rettet, og linjene er like
+fasiten. Oppførselen dømmes av `tests/oslo/test_flerspraklig_fil.py`.
 
 Kjent feil i forken (K8): kolonnenavn normaliseres til små bokstaver i
 `Datadatasource`. Kube 130 og 131 har kolonnenavn som bare skiller seg i store og små
@@ -63,9 +64,9 @@ class _Forventet(NamedTuple):
 
 _METADATA = (
     "Oslo-forken avviker fra oppstrøms fasit i metadata; DATA er lik. "
-    "Bevisst: K1 (ekstra UNITS-linje fjernet), K4 (TIMEVAL/TLIST i tillegg til CODES for tid). "
-    "Kjent mangel: K2 (UNITS \"flere\"), K3 (STUB/HEADING uten [en]), "
-    "K5 (NEXT-UPDATE, SUBJECT-*, CONTACT, LAST-UPDATED fra pxstatistics), "
+    "Bevisst: K1 (ekstra UNITS-linje fjernet), K2 (UNITS er et ord for «flere»), "
+    "K4 (TIMEVAL/TLIST i tillegg til CODES for tid). "
+    "Kjent mangel: K5 (NEXT-UPDATE, SUBJECT-*, CONTACT, LAST-UPDATED fra pxstatistics), "
     "K6 (REFPERIOD per måltall{k6}), K7 (PRECISION fra showDecimals){ekstra}. "
     "Se tests/controll/conftest.py."
 )

@@ -29,6 +29,10 @@ This module contains the main class LoadFromPxmetadata, which is responsible for
 """
 
 
+# Table-level UNITS when a table has more than one measurement, per language.
+SEVERAL_UNITS = {"no": "flere", "en": "various"}
+
+
 class LoadFromPxmetadata:
     """Main class for loading from pxmetadata and writing PX file."""
 
@@ -115,6 +119,27 @@ class LoadFromPxmetadata:
         if single_lang and not self._config.admin.build_multilingual_files:
             return None
         return lang
+
+    def _is_multilingual_file(self) -> bool:
+        """True when the file being built holds more than one language."""
+        admin = self._config.admin
+        return bool(admin.build_multilingual_files) and len(admin.valid_languages) > 1
+
+    def _several_units(self, lang: str) -> str:
+        """The table-level UNITS of a table with more than one measurement and no dataset.units.
+
+        A file with one language always gets the same word. In a multilingual file the word
+        follows the language, and a language without a word here is an error: the alternative is
+        a word in the wrong language, which nothing downstream would report.
+        """
+        if not self._is_multilingual_file():
+            return SEVERAL_UNITS["no"]
+        if lang not in SEVERAL_UNITS:
+            raise ValueError(
+                f"The table has more than one measurement, and there is no default UNITS text for language {lang!r}. "
+                f"Set dataset.units for {lang!r} in pxmetadata."
+            )
+        return SEVERAL_UNITS[lang]
 
     def _datasymbol(self, from_dataset: Dict[str, str] | None,
                     from_config: Dict[str, str] | None) -> str | None:
@@ -286,23 +311,25 @@ class LoadFromPxmetadata:
         out_model.title.set(title, pxlang)
 
     def map_stub_heading_to_pxfile(self, out_model: PXFileModel) -> None:
-        """Map stub and heading to PX file, handling both language-independent and language-specific cases."""
-        lang = self._current_lang
+        """Map stub and heading to PX file.
 
-        # Only set STUB/HEADING once (untagged), otherwise you get duplicate keys
-        if not self._add_language_independent:
-            return
+        A multilingual file gets one STUB and one HEADING per language, tagged like the other
+        language-dependent keywords. Without them PxWeb rejects the file. A file with one
+        language gets them untagged.
+        """
+        lang = self._current_lang
+        pxlang = lang if self._is_multilingual_file() else None
 
         seen = False
 
         if self._dims.get_headingcodes():
             my_headings: List[str] = self._dims.get_as_lables(self._dims.get_headingcodes(), lang)
-            out_model.heading.set(my_headings, None)  # untagged, set once
+            out_model.heading.set(my_headings, pxlang)
             seen = True
 
         if self._dims.get_stubcodes():
             my_stubs: List[str] = self._dims.get_as_lables(self._dims.get_stubcodes(), lang)
-            out_model.stub.set(my_stubs, None)  # untagged, set once
+            out_model.stub.set(my_stubs, pxlang)
             seen = True
         if not seen:
             raise Exception("Sorry, both stub and heading are empty.")
@@ -463,11 +490,11 @@ class LoadFromPxmetadata:
         measurements = self._pxmetadata_model.dataset.measurements
 
         # Use explicit global units if provided, otherwise auto-generate.
-        # For multi-content tables, use "flere".
+        # For multi-content tables, use the word for "several" (see _several_units).
         if self._pxmetadata_model.dataset.units and self._pxmetadata_model.dataset.units.get(lang):
             out_model.units.set(self._pxmetadata_model.dataset.units[lang], None, pxlang)
         elif len(measurements) > 1:
-            out_model.units.set("flere", None, pxlang)
+            out_model.units.set(self._several_units(lang), None, pxlang)
         else:
             only_unit = measurements[0].unit_of_measure[self._current_lang] if measurements else ""
             out_model.units.set(only_unit or "", None, pxlang)

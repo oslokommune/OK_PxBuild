@@ -21,7 +21,9 @@ from pxbuild.controll import from_pxmetadata_file
 BEGGE = ("no", "en")
 
 # Uten ett av disse paa hvert spraak avvises fila. SUBJECT-AREA kommer fra pxmetadata.
-# Motoren skriver TITLE og ikke DESCRIPTION; fila skal ha en av dem per spraak.
+# Motoren skriver TITLE og ikke DESCRIPTION. Det holder med DESCRIPTIONDEFAULT=NO, som er
+# standarden i pxbuildconfig. Med descriptionDefault: true avviser PxWebApi v2.8.0 en fil som
+# mangler DESCRIPTION paa ett av spraakene, og da maa den som kaller motoren, skrive den.
 PAAKREVD = ["STUB", "HEADING", "CONTENTS", "UNITS", "SUBJECT-AREA", "VALUES", "TITLE"]
 
 
